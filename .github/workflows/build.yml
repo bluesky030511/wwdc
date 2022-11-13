@@ -9,7 +9,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os: [macos-latest, windows-latest]
 
     steps:
       - name: Check out Git repository
@@ -32,15 +32,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
 
-      - name: Build
-        run: npm run release
+      - name: Build Win
+        if: matrix.os == 'windows-latest'
+        run: npm run release-win
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
 
-      - name: Snapcraft
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo snap install snapcraft --classic
-          npm run release --linux
+      - name: Build Mac
+        if: matrix.os == 'macos-latest'
+        run: npm run release-mac
         env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
